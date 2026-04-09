@@ -1,0 +1,46 @@
+using System;
+using System.Data;
+using System.Data.SqlClient;
+
+class Program
+{
+    static void Main()
+    {
+        string connStr = "Data Source=.;Initial Catalog=StudentDB;Integrated Security=True";
+
+        SqlConnection con = new SqlConnection(connStr);
+
+        // DataAdapter to fetch data
+        SqlDataAdapter da = new SqlDataAdapter("SELECT * FROM Student", con);
+
+        // Command Builder (auto generate insert, update, delete commands)
+        SqlCommandBuilder cb = new SqlCommandBuilder(da);
+
+        // DataSet (disconnected storage)
+        DataSet ds = new DataSet();
+
+        da.Fill(ds, "Student");
+
+        DataTable dt = ds.Tables["Student"];
+
+        // INSERT OPERATION
+        DataRow newRow = dt.NewRow();
+        newRow["Id"] = 3;
+        newRow["Name"] = "Rahul";
+        newRow["Age"] = 21;
+        dt.Rows.Add(newRow);
+
+        // UPDATE OPERATION
+        dt.Rows[0]["Name"] = "Amit Updated";
+
+        // DELETE OPERATION
+        dt.Rows[1].Delete();
+
+        // Update database
+        da.Update(ds, "Student");
+
+        Console.WriteLine("Insert, Update, Delete operations completed.");
+
+        con.Close();
+    }
+}
